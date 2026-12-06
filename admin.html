@@ -18,7 +18,39 @@ function btn(t,fn){const b=el('button',t,'secondary');b.type='button';b.onclick=
 function field(label,type,value){const l=el('label',label),i=el('input');i.type=type;if(type==='checkbox')i.checked=!!value;else{i.value=value??'';i.required=true}l.append(i);body.append(l);return i}
 const details=e=>rpc('wc_get_admin_event_details',{p_event_id:e.event_id});
 function guestLink(d){const u=new URL('index.html',location.href);u.searchParams.set('event',d.guest_token);return u.href}
-async function editor(e){const d=e?await details(e):null;show(e?'Edit Wedding':'Add Wedding');const n=field('Couple name','text',d?.couple_name),dt=field('Wedding date','date',d?.wedding_date),theme=field('Theme color','color',d?.theme_color||'#77654F');const active=d?field('Active','checkbox',d.is_active):null;const photo=d?field('Disposable Camera enabled','checkbox',d.allow_photo&&d.allow_disposable_camera):null;const book=d?field('Guestbook enabled','checkbox',d.allow_guestbook):null;const wall=field('Live Photo Wall enabled','checkbox',d?.allow_live_wall);body.append(el('p','10 shots per browser · '+(e?.retention_days??5)+' days retention · '+(e?.storage_limit_mb??800)+' MiB event limit · Video and normal camera disabled','muted'));body.append(btn('Save Wedding',async()=>{if(!n.value.trim()||!dt.reportValidity())throw Error('Enter couple name and wedding date');const args={p_couple_name:n.value.trim(),p_wedding_date:dt.value,p_theme_color:theme.value,p_allow_live_wall:wall.checked};if(d)await rpc('wc_update_event',{...args,p_event_id:d.id,p_is_active:active.checked,p_allow_photo:photo.checked,p_allow_video:false,p_allow_normal_camera:false,p_allow_disposable_camera:photo.checked,p_allow_guestbook:book.checked,p_allow_photo_reveal:d.allow_photo_reveal??false});else await rpc('wc_create_event',args);modal.close();await load();if(!$('dashboard').hidden)msg('Wedding saved.',true)}))}
+async function editor(e){
+ const d=e?await details(e):null;
+ const g=e?await rpc('wc_get_gallery_settings',{p_event_id:e.event_id}):null;
+ show(e?'Edit Wedding':'Add Wedding');
+ const n=field('Couple name','text',d?.couple_name),dt=field('Wedding date','date',d?.wedding_date),theme=field('Theme color','color',d?.theme_color||'#77654F');
+ const active=d?field('Active','checkbox',d.is_active):null;
+ const photo=d?field('Disposable Camera enabled','checkbox',d.allow_photo&&d.allow_disposable_camera):null;
+ const book=d?field('Guestbook enabled','checkbox',d.allow_guestbook):null;
+ const wall=field('Live Photo Wall enabled','checkbox',d?.allow_live_wall);
+ const gallery=field('Enable Gallery Upload','checkbox',g?.allow_gallery_upload??false);
+ const hint=el('p','','muted');body.append(hint);
+ const updateHint=()=>hint.textContent=gallery.checked?'Gallery: 10 additional photos per browser, separate from camera quota.':'Gallery Upload disabled. Existing photos are retained.';
+ gallery.onchange=updateHint;updateHint();
+ body.append(el('p','10 camera shots per browser · '+(e?.retention_days??5)+' days retention · '+(e?.storage_limit_mb??800)+' MiB event limit · Video and normal camera disabled','muted'));
+ let savedId=d?.id??e?.event_id??null, created=false;
+ const save=btn('Save Wedding',async()=>{
+ if(!n.value.trim()||!dt.reportValidity())throw Error('Enter couple name and wedding date');
+ const args={p_couple_name:n.value.trim(),p_wedding_date:dt.value,p_theme_color:theme.value,p_allow_live_wall:wall.checked};
+ if(d&&!created)await rpc('wc_update_event',{...args,p_event_id:savedId,p_is_active:active.checked,p_allow_photo:photo.checked,p_allow_video:false,p_allow_normal_camera:false,p_allow_disposable_camera:photo.checked,p_allow_guestbook:book.checked,p_allow_photo_reveal:d.allow_photo_reveal??false});
+ else if(!created){
+ const result=await rpc('wc_create_event',args);created=true;
+ const r=Array.isArray(result)&&result.length===1?result[0]:result;
+ const candidate=typeof r==='string'?r:r?.event_id??r?.id;
+ if(typeof candidate==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate))savedId=candidate;
+ [n,dt,theme,wall].forEach(x=>x.disabled=true);
+ }
+ if(!savedId){modal.close();await load();msg('Wedding created. Open Edit Wedding to verify or enable Gallery Upload.');return;}
+ try{if(gallery.checked!==(g?.allow_gallery_upload??false)||created&&gallery.checked)await rpc('wc_save_gallery_settings',{p_event_id:savedId,p_enabled:gallery.checked});}
+ catch(err){throw Error('Wedding details saved, but Gallery setting not confirmed. Retry Save Wedding or reopen Edit Wedding. '+err.message);}
+ modal.close();await load();if(!$('dashboard').hidden)msg('Wedding saved.',true);
+ });body.append(save);
+}
+
 async function access(e){show('Manage Access — '+e.couple_name);const [users,assigned]=await Promise.all([rpc('wc_get_admin_users'),rpc('wc_get_admin_event_access',{p_event_id:e.event_id})]);if(!modal.open)return;for(const a of assigned){const r=el('div',null,'entry');r.append(el('strong',a.full_name||a.email),el('p',a.email+' · '+a.role+' · '+(a.is_active?'Active':'Inactive'),'muted'),btn(a.is_active?'Deactivate':'Reactivate',async()=>{if(!confirm('Change access for '+a.email+'?'))return;await rpc('wc_assign_event_access',{p_event_id:e.event_id,p_user_id:a.user_id,p_role:a.role,p_is_active:!a.is_active});await access(e)}));body.append(r)}const u=el('select'),role=el('select');for(const a of users.filter(x=>x.is_active&&!x.is_admin)){const o=el('option',(a.full_name||'')+' — '+a.email);o.value=a.user_id;u.append(o)}for(const r of ['couple','manager','staff']){const o=el('option',r);o.value=r;role.append(o)}body.append(el('h3','Assign or update registered user'),u,role,btn('Assign Access',async()=>{if(!u.value)throw Error('No eligible registered user');if(!confirm('Assign selected role to this user?'))return;await rpc('wc_assign_event_access',{p_event_id:e.event_id,p_user_id:u.value,p_role:role.value,p_is_active:true});await access(e)}),el('p','New accounts must first be registered in Supabase.','muted'))}
 async function qr(e){const d=await details(e);show('Guest QR Code — '+e.couple_name);const link=guestLink(d);body.append(el('p',link,'muted'));const c=el('canvas');c.id='qrCanvas';body.append(c);const QR=await import('https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm');await (QR.default||QR).toCanvas(c,link,{width:1200,margin:4,errorCorrectionLevel:'M'});body.append(btn('Download PNG',()=>{const a=el('a');a.download='Guest-QR-'+e.couple_name.replace(/[^a-z0-9]+/gi,'-')+'.png';a.href=c.toDataURL('image/png');a.click()}))}
 async function compressCover(file){

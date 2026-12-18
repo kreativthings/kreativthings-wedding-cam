@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>KreativThings | Admin V2.4 Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ef;color:#443b32;font:16px system-ui,sans-serif}
+main{max-width:760px;padding:18px;margin:auto}header{text-align:center;padding:22px 0 18px}h1{font:36px Georgia,serif;color:#77654f;margin:0}header small{letter-spacing:2px;color:#746c62}h2{font-size:20px;margin:0 0 16px}h3{font-size:17px;margin:0 0 10px}section,dialog{background:#fff;border:1px solid #e8e0d5;border-radius:16px;padding:20px;margin-bottom:16px}#login{max-width:440px;margin:24px auto}label{display:block;margin:12px 0 6px}input[type=email],input[type=password],input[type=number]{width:100%;padding:12px;border:1px solid #d8cfc2;border-radius:9px;font:inherit;background:white;color:#443b32;margin:6px 0 12px}button,.link{background:#77654f;border:1px solid #77654f;border-radius:9px;padding:12px 15px;color:white;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}button.secondary,.link.secondary{background:#eee8df;color:#443b32;border-color:#eee8df}button:disabled{opacity:.5;cursor:default}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.actions>*{flex:1 1 auto}.muted{color:#746c62;font-size:14px}.normal{color:#426c48}.critical{color:#b33232}#message,#modalMessage{overflow-wrap:anywhere;white-space:pre-wrap}#message:empty,#modalMessage:empty{display:none}.facts{margin:15px 0;display:grid;grid-template-columns:1fr auto;gap:9px;font-size:15px}.facts dt{color:#746c62}.facts dd{margin:0;text-align:right;font-weight:500}.divider{height:1px;background:#e8e0d5;margin:16px 0}.check{display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:600;font-size:17px;margin:0 0 15px}.check input{width:23px;height:23px;accent-color:#77654f;margin:0}dialog{width:min(94vw,540px);max-height:87vh;overflow:auto;color:#443b32;margin:auto}dialog::backdrop{background:#0007}#saveVideo{width:100%}footer{color:#77654f;text-align:center;font-size:12px;padding:16px}[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><h1>KreativThings</h1><small>ADMIN MANAGEMENT · V2.4 TEST</small></header>
+<p id="message" role="status"></p>
+<section id="login"><h2>Admin Login</h2><form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">Sign in</button></form></section>
+<div id="dashboard" hidden>
+<div class="row" style="margin:0 0 14px"><button id="refresh" class="secondary">Refresh</button><button id="logout" class="secondary">Sign out</button></div>
+<section><h2>Wedding Management</h2><p class="muted">Test wedding only. Other weddings cannot be edited here.</p>
+<h3 id="couple"></h3><p id="active"></p>
+<dl class="facts"><dt>Wedding date</dt><dd id="date"></dd><dt>Camera mode</dt><dd id="mode"></dd><dt>Photo camera</dt><dd id="photo"></dd><dt>Gallery upload</dt><dd id="gallery"></dd><dt>Guestbook</dt><dd id="guestbook"></dd><dt>Video Cam</dt><dd id="video"></dd><dt>Video quota</dt><dd id="quota"></dd><dt>Maximum duration</dt><dd id="duration"></dd></dl>
+<div class="actions"><button id="edit">Edit Video Settings</button><a id="guestLink" class="link secondary" target="_blank" rel="noopener">Guest Test</a><a id="albumLink" class="link secondary" href="album-v24-test.2.html" target="_blank" rel="noopener">View Test Album</a></div>
+</section></div>
+<footer>Creating meaningful weddings since 2009</footer>
+</main>
+<dialog id="settings" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle">Video Cam Settings</h2><button id="closeSettings" class="secondary">Close</button></div><p id="modalEvent" class="muted"></p>
+<form id="videoForm"><label class="check" for="enabled">Enable Video Cam<input id="enabled" type="checkbox"></label>
+<p class="muted">When disabled, guests cannot open Video Cam or save new videos. Existing saved videos stay in the album.</p><dl class="facts"><dt>Video quota per browser</dt><dd>5 videos (fixed)</dd></dl>
+<label for="seconds">Maximum duration (seconds)</label><input id="seconds" type="number" min="1" max="15" step="1" required>
+<p class="muted">Changing settings while the test wedding is active may interrupt unsaved guest recordings.</p>
+<p id="modalMessage" role="status"></p><button id="saveVideo" type="submit">Save Video Settings</button></form></dialog>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const sb=createClient('https://aoshrbghkccygcfhvagq.supabase.co',"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvc2hyYmdoa2NjeWdjZmh2YWdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwOTg5NjIsImV4cCI6MjExMTY3NDk2Mn0.bt4W8EJ-xm93bKfeWSWqDUCaxddMmODcJlznuF4GKZ8",{auth:{storageKey:'kt-wc-admin-v24-test-session',persistSession:false,autoRefreshToken:true}});
+const TEST_ID='12f81f47-2b9e-4000-b064-99ef4db3fda6';
+const $=id=>document.getElementById(id);
+let event=null,busy=false;
+function status(id,text,ok=false){const n=$(id);n.textContent=text||'';n.className=ok?'normal':'critical'}
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw Error(error.message);return data}
+function setBusy(value){busy=value;for(const id of ['loginBtn','refresh','logout','edit','closeSettings','saveVideo','enabled','seconds'])$(id).disabled=value}
+function resetView(){event=null;$('dashboard').hidden=true;$('login').hidden=false;if($('settings').open)$('settings').close();$('guestLink').removeAttribute('href')}
+function bool(v){return v?'Enabled':'Disabled'}
+function render(d){
+ if(!d||d.id!==TEST_ID)throw Error('Test wedding only');
+ if(Number(d.video_upload_limit)!==5||!Number.isInteger(Number(d.max_video_seconds))||Number(d.max_video_seconds)<1||Number(d.max_video_seconds)>15)throw Error('Unexpected video settings');
+ event=d;
+ $('couple').textContent=d.couple_name;
+ $('active').textContent=d.is_active?'Active':'Inactive';
+ $('active').className=d.is_active?'normal':'muted';
+ $('date').textContent=new Date(d.wedding_date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'});
+ $('mode').textContent=({free:'Free Moments',classic:'Classic Disposable',moment:'Moment of Love'})[d.camera_mode]||d.camera_mode;
+ $('photo').textContent=bool(d.allow_photo&&d.allow_disposable_camera);
+ $('gallery').textContent=bool(d.allow_gallery_upload);$('guestbook').textContent=bool(d.allow_guestbook);
+ $('video').textContent=bool(d.allow_video);
+ $('quota').textContent=d.video_upload_limit+' per browser';
+ $('duration').textContent=d.max_video_seconds+' sec';
+ const link=new URL('guest-v24-test.html',location.href);link.searchParams.set('event',d.guest_token);$('guestLink').href=link.href;
+ $('login').hidden=true;$('dashboard').hidden=false;
+}
+async function load(){render(await rpc('wc_get_admin_event_details',{p_event_id:TEST_ID}))}
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(busy)return;setBusy(true);status('message','Signing in…');try{
+ const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('password').value='';if(error)throw Error(error.message);await load();status('message','');
+ }catch(err){await sb.auth.signOut({scope:'local'});resetView();status('message',err.message)}finally{setBusy(false)}};
+$('refresh').onclick=async()=>{if(busy)return;setBusy(true);try{await load();status('message','Settings refreshed.',true)}catch(err){status('message',err.message)}finally{setBusy(false)}};
+$('logout').onclick=async()=>{if(busy)return;setBusy(true);try{const {error}=await sb.auth.signOut({scope:'local'});if(error)throw Error(error.message);resetView();status('message','Signed out.',true)}catch(err){status('message',err.message)}finally{setBusy(false)}};
+$('edit').onclick=()=>{if(busy||!event||event.id!==TEST_ID)return;$('modalEvent').textContent=event.couple_name;$('enabled').checked=event.allow_video===true;$('seconds').value=event.max_video_seconds;status('modalMessage','');$('settings').showModal()};
+$('closeSettings').onclick=()=>{if(!busy)$('settings').close()};
+$('settings').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+$('videoForm').onsubmit=async e=>{e.preventDefault();if(busy||!event||event.id!==TEST_ID)return;
+ const enabled=$('enabled').checked,seconds=Number($('seconds').value);
+ if(!Number.isInteger(seconds)||seconds<1||seconds>15){status('modalMessage','Choose a duration from 1 to 15 seconds.');return}
+ if(enabled===event.allow_video&&seconds===Number(event.max_video_seconds)){status('modalMessage','No changes to save.',true);return}
+ if(event.is_active&&!confirm('Change Video Cam settings for this test wedding? Unsaved recordings may be interrupted.'))return;
+ setBusy(true);status('modalMessage','Saving…');let saved=false;
+ try{const r=await rpc('wc_admin_save_video_settings_v24_test',{p_allow_video:enabled,p_max_video_seconds:seconds});saved=true;
+ if(r?.success!==true||r.event_id!==TEST_ID||r.allow_video!==enabled||Number(r.max_video_seconds)!==seconds||Number(r.video_upload_limit)!==5)throw Error('Unexpected save response');
+ await load();if(event.allow_video!==enabled||Number(event.max_video_seconds)!==seconds)throw Error('Readback differs from requested settings');
+ $('settings').close();status('message','Video Cam settings saved.',true);
+ }catch(err){status('modalMessage',saved?'Change may be saved. Close and refresh to verify. '+err.message:err.message)}finally{setBusy(false)}
+};
+</script></body></html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>KreativThings | Live Photo Wall Test</title>
+<style>
+:root{color-scheme:light;--paper:#f8f5ef;--ink:#42392f;--accent:#77654f;--line:#e2dacf;--soft:#f0ebe3;--green:#426b4c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}button,input,a{font:inherit}button,a.button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:var(--accent);color:white;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.secondary,a.secondary{background:var(--soft);color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #9c8466;outline-offset:3px}button.hide-photo{background:#f3e5e1;color:#8b4138}button.approve{background:var(--green);color:white}input{width:100%;border:1px solid #d8cfc2;border-radius:9px;background:white;padding:12px;margin:7px 0 15px;color:var(--ink)}label{font-size:14px}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400}header{text-align:center;margin:18px 0 23px}.brand{font:34px Georgia,serif;color:var(--accent)}.section-label{letter-spacing:.18em;font-size:11px;text-transform:uppercase;color:#776e62;margin-top:8px}.muted{color:#756d63}.small{font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.login{width:min(440px,calc(100% - 32px));margin:8vh auto 24px}.login h2{font-size:28px;margin-bottom:8px}.login .button, .login button{width:100%}.notice{margin:12px 0;line-height:1.5;color:#8b4138;white-space:pre-wrap;overflow-wrap:anywhere}.notice:empty{display:none}.shell{max-width:1100px;padding:16px;margin:auto}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.event-title{font-size:29px;line-height:1.15;overflow-wrap:anywhere}.event-title + p{margin-top:8px}.action-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.summary{display:flex;flex-direction:column;gap:15px;margin-bottom:16px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 12px}.filters button{flex:1;background:var(--soft);color:var(--ink);min-width:86px;padding:10px 8px}.filters button[aria-pressed=true]{background:var(--accent);color:white}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.photo-card{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;min-width:0}.photo-area{aspect-ratio:4/3;background:#eee9e0;position:relative;display:grid;place-items:center;color:#766c60;font-size:12px;text-align:center}.photo-area img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:zoom-in}.meta{padding:10px;min-width:0}.meta strong{display:block;overflow-wrap:anywhere}.meta p{margin-top:3px;font-size:12px;color:#756d63}.card-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.card-actions button{padding:9px 8px;font-size:13px;flex:1}.empty{padding:48px 10px;text-align:center;color:#73695c;font-size:15px;grid-column:1/-1}.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}.pager span{font-size:13px;color:#776e62}footer{text-align:center;margin:24px 0;color:#776e62;font-size:12px}dialog{width:min(95vw,850px);max-height:94vh;padding:12px;background:#211d19;color:white;border:0;border-radius:12px}dialog::backdrop{background:#000a}dialog img{display:block;margin:auto;width:100%;max-height:74vh;object-fit:contain}dialog .toolbar{margin:12px 0 0}dialog button{background:#fff;color:#42392f}
+#screen{position:fixed;inset:0;overflow:hidden;background:#f1ece2;color:#42392f;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(14px,3vh,38px) clamp(18px,5vw,75px);gap:clamp(10px,1.8vh,24px);text-align:center}#screen header{margin:0;min-height:0}.screen-kicker{font-size:clamp(10px,1.1vw,18px);letter-spacing:.24em;text-transform:uppercase;color:#77654f;margin-bottom:clamp(4px,1vh,12px)}#screenName{font-size:clamp(25px,4.2vw,68px);line-height:1.08;overflow-wrap:anywhere}#screenDate{margin-top:7px;font-size:clamp(12px,1.4vw,21px);color:#77654f}.stage{position:relative;overflow:hidden;display:grid;place-items:center;min-height:0;border-top:1px solid #d6c9b8;border-bottom:1px solid #d6c9b8;padding:clamp(6px,1.7vh,22px) 0}.stage img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;opacity:1;animation:fade .55s ease-in-out}.stage img[hidden]{display:none}.waiting{max-width:760px;padding:12px}.waiting h2{font-size:clamp(25px,3.5vw,52px);line-height:1.2}.waiting p{margin-top:14px;color:#77654f;font-size:clamp(13px,1.5vw,22px);line-height:1.5}.screen-foot{margin:0;font-size:clamp(11px,1.2vw,19px);letter-spacing:.12em;color:#77654f}.screen-tools{position:absolute;right:12px;top:12px;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;z-index:3;opacity:0;transition:opacity .25s;pointer-events:none}.screen-tools.shown,.screen-tools:focus-within{opacity:1;pointer-events:auto}.screen-tools button,.screen-tools a{font-size:12px;padding:9px 12px;box-shadow:0 3px 15px #0002}.fullscreen-note{position:absolute;left:15px;bottom:12px;font-size:12px;background:#fff;padding:8px 10px;color:#42392f;border-radius:8px;z-index:3;max-width:80vw} @keyframes fade{from{opacity:0}to{opacity:1}}[hidden]{display:none!important}
+@media(max-width:650px){.shell{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel{padding:14px}.brand{font-size:30px}.event-title{font-size:25px}.summary{gap:10px}.card-actions button{font-size:12px}.meta{padding:8px}.action-row a,.action-row button{font-size:13px;padding:10px 12px}.screen-kicker{letter-spacing:.14em}#screen{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="login" class="login panel" hidden>
+<header><div class="brand">KreativThings</div><div class="section-label">Live Photo Wall · Test</div></header>
+<h2 id="loginTitle">Wall Control</h2><p class="muted" style="margin-bottom:20px">Sign in with your authorized wedding account.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="signIn" type="submit">Sign in</button></form>
+<p class="notice" id="loginNotice" role="status"></p>
+</section>
+<main id="control" class="shell" hidden>
+<header><div class="brand">KreativThings</div><div class="section-label">Live Photo Wall · Test</div></header>
+<section class="panel summary">
+<div class="toolbar"><div><h1 class="event-title" id="controlName">Wedding</h1><p class="muted" id="controlDate"></p></div><button id="controlLogout" class="secondary">Sign out</button></div>
+<div class="action-row"><a class="button" id="openScreen" target="_blank" rel="noopener">Open Live Screen ↗</a><button class="secondary" id="refresh">Refresh</button></div>
+<p class="small muted">Approve photos to show them on the live screen. Hiding a photo does not delete it from the album.</p>
+<p class="small" id="wallApproved" aria-live="polite"></p>
+</section>
+<section class="panel">
+<div class="toolbar"><h2 style="font-size:24px">Review photos</h2><span class="small muted" id="syncStatus"></span></div>
+<div class="filters" id="filters"><button data-status="pending" aria-pressed="true">Pending</button><button data-status="approved" aria-pressed="false">Approved</button><button data-status="rejected" aria-pressed="false">Hidden</button></div>
+<p class="notice" id="controlNotice" role="status"></p>
+<div class="cards" id="cards"></div>
+<div class="pager"><button class="secondary" id="prev" disabled>Previous</button><span id="pageInfo"></span><button class="secondary" id="next" disabled>Next</button></div>
+</section>
+<footer>Creating meaningful weddings since 2009</footer>
+</main>
+<main id="screen" hidden>
+<header><div class="screen-kicker">Our Wedding Memories</div><h1 id="screenName">KreativThings</h1><p id="screenDate"></p></header>
+<section class="stage"><img id="screenPhoto" alt="Approved wedding photo" hidden><div class="waiting" id="waiting"><h2 id="waitingTitle">Awaiting your memories</h2><p id="waitingMessage">Photos will appear here after approval.</p></div></section>
+<footer class="screen-foot">KreativThings</footer>
+<div id="screenTools" class="screen-tools shown"><button id="fullScreen">Full screen</button><a class="button secondary" id="openControl">Wall Control</a><button id="screenLogout" class="secondary">Sign out</button></div>
+<p class="fullscreen-note" id="screenNotice" hidden></p>
+</main>
+<dialog id="preview"><img id="previewImage" alt="Photo preview"><div class="toolbar"><span id="previewName"></span><button id="closePreview">Close</button></div></dialog>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const TEST_EVENT='12f81f47-2b9e-4000-b064-99ef4db3fda6';
+const db=createClient('https://aoshrbghkccygcfhvagq.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvc2hyYmdoa2NjeWdjZmh2YWdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwOTg5NjIsImV4cCI6MjExMTY3NDk2Mn0.bt4W8EJ-xm93bKfeWSWqDUCaxddMmODcJlznuF4GKZ8',{auth:{storageKey:'kt-wc-wall-test',persistSession:true,storage:sessionStorage,autoRefreshToken:true,detectSessionInUrl:false}});
+const bucket=db.storage.from('wedding-cam-media'),$=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const mode=params.get('view')==='screen'?'screen':'control';
+const requested=params.get('event');
+const validRequest=requested===null||requested===TEST_EVENT;
+const endpoint=view=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('event',TEST_EVENT);u.searchParams.set('view',view);return u.href};
+$('openScreen').href=endpoint('screen');$('openControl').href=endpoint('control');
+$('loginTitle').textContent=mode==='screen'?'Live Photo Wall':'Wall Control';
+const check=r=>{if(r.error)throw Error(r.error.message);return r.data};
+const node=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
+const fmtDate=x=>new Date(x+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'});
+const fmtTime=x=>x?new Date(x).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Jakarta'})+' WIB':'';
+const PATH_PREFIX=TEST_EVENT+'/';
+const validPath=p=>typeof p==='string'&&p.startsWith(PATH_PREFIX)&&!p.split('/').some(s=>s==='..'||s==='.');
+const validStatus=s=>['pending','approved','rejected'].includes(s);
+const cache=new Map(),inflight=new Map();let cacheEpoch=0,authEpoch=0,sessionActive=false,accessOK=false,approved=[],lastSuccess=0;
+const ensureSession=epoch=>{if(!sessionActive||epoch!==authEpoch)throw Error('Session ended.')};
+function clearCache(){cacheEpoch++;for(const x of cache.values())URL.revokeObjectURL(x);cache.clear();inflight.clear()}
+async function photoURL(path){
+ if(!validPath(path))throw Error('Photo path not allowed');
+ if(cache.has(path)){const u=cache.get(path);cache.delete(path);cache.set(path,u);return u}
+ if(inflight.has(path))return inflight.get(path);
+ const gen=cacheEpoch;
+ const p=(async()=>{const blob=check(await bucket.download(path));if(gen!==cacheEpoch||!sessionActive||!accessOK)throw Error('Photo access ended');
+ if(!blob||blob.size>20*1024*1024)throw Error('Photo unavailable');
+ if(!['image/jpeg','image/png','image/webp'].includes(blob.type))throw Error('Unsupported photo format');
+ const u=URL.createObjectURL(blob);cache.set(path,u);
+ while(cache.size>64){const [key,old]=cache.entries().next().value;cache.delete(key);URL.revokeObjectURL(old)}
+ return u})().finally(()=>{if(inflight.get(path)===p)inflight.delete(path)});
+ inflight.set(path,p);return p;
+}
+function hidePhoto(title='Awaiting your memories',message='Photos will appear here after approval.'){
+ screenVersion++;currentId=null;$('screenPhoto').hidden=true;$('screenPhoto').removeAttribute('src');$('waiting').hidden=false;$('waitingTitle').textContent=title;$('waitingMessage').textContent=message;
+}
+function controlEmpty(t){renderVersion++;$('cards').replaceChildren(node('div',t,'empty'));$('pageInfo').textContent='';$('prev').disabled=$('next').disabled=true;closePreview()}
+function closePreview(){if($('preview').open)$('preview').close();$('previewImage').removeAttribute('src')}
+$('closePreview').onclick=closePreview;$('preview').addEventListener('close',()=>$('previewImage').removeAttribute('src'));
+function lock(reason){
+ accessOK=false;approved=[];lastSuccess=0;lastFingerprint='';clearCache();
+ if(mode==='screen')hidePhoto('Live Photo Wall unavailable',reason);
+ else{$('wallApproved').textContent='';$('controlNotice').textContent=reason;controlEmpty('No photos available.');$('syncStatus').textContent='Not connected'}
+}
+function stop(){authEpoch++;sessionActive=false;accessOK=false;approved=[];lastSuccess=0;clearTimeout(pollTimer);clearCache();hidePhoto();controlEmpty('');$('screen').hidden=$('control').hidden=true}
+function showLogin(message=''){stop();$('login').hidden=false;$('loginNotice').textContent=message;$('signIn').disabled=!validRequest}
+async function signOut(){showLogin('Signed out.');try{await db.auth.signOut({scope:'local'})}catch{}}
+$('controlLogout').onclick=$('screenLogout').onclick=signOut;
+async function getWall(epoch){
+ const data=check(await db.rpc('wc_get_live_wall',{p_event_id:TEST_EVENT}));ensureSession(epoch);
+ if(!data||data.event_id!==TEST_EVENT||typeof data.couple_name!=='string'||!Array.isArray(data.media))throw Error('Unexpected wedding wall response.');
+ const ids=new Set(),list=[];
+ for(const m of data.media){if(!m||typeof m.id!=='string'||!validPath(m.storage_path)||ids.has(m.id))continue;ids.add(m.id);list.push(m)}
+ return {data,list};
+}
+function showHeader(d){$('controlName').textContent=d.couple_name;$('screenName').textContent=d.couple_name}
+async function loadDate(epoch){
+ try{const d=check(await db.from('wc_events').select('wedding_date').eq('id',TEST_EVENT).single());ensureSession(epoch);if(/^\d{4}-\d{2}-\d{2}$/.test(d?.wedding_date)){const s=fmtDate(d.wedding_date);$('controlDate').textContent=$('screenDate').textContent=s}}catch{}
+}
+let currentId=null,screenVersion=0,nextAt=0,screenLoading=false;
+async function advance(preferNew=false){
+ if(mode!=='screen'||!sessionActive||!accessOK||Date.now()-lastSuccess>22000||screenLoading)return;
+ if(!approved.length){hidePhoto();return}
+ const old=currentId,idx=approved.findIndex(x=>x.id===old);
+ const order=preferNew||idx<0?approved:[...approved.slice(idx+1),...approved.slice(0,idx+1)];
+ if(order.length===1&&order[0].id===old&&!$('screenPhoto').hidden){nextAt=Date.now()+5000;return}
+ const version=screenVersion,epoch=authEpoch;screenLoading=true;
+ try{
+ for(const m of order){
+ if(!sessionActive||epoch!==authEpoch||!accessOK||version!==screenVersion)break;
+ try{
+ const u=await photoURL(m.storage_path),img=new Image();img.src=u;await img.decode();
+ if(epoch!==authEpoch||!accessOK||version!==screenVersion||Date.now()-lastSuccess>22000||!approved.some(x=>x.id===m.id))break;
+ $('screenPhoto').src=u;$('screenPhoto').hidden=false;$('waiting').hidden=true;currentId=m.id;nextAt=Date.now()+5000;
+ $('screenPhoto').style.animation='none';void $('screenPhoto').offsetWidth;$('screenPhoto').style.animation='';return;
+ }catch{if(version!==screenVersion||epoch!==authEpoch)break;}
+ }
+ if(version===screenVersion&&sessionActive&&accessOK&&!currentId){hidePhoto('Photos are being prepared','Waiting for photos to load.');nextAt=Date.now()+5000}
+ }finally{screenLoading=false}
+}
+function updateScreen(list){
+ const old=new Set(approved.map(x=>x.id));approved=list;
+ if(currentId&&!list.some(x=>x.id===currentId)){hidePhoto();nextAt=0}
+ if(!list.length){hidePhoto();return}
+ if(!currentId){advance(true);return}
+ // Prefer newly approved photos on the next rotation, not a mid-frame interruption.
+ if(list.some(x=>!old.has(x.id)))newPhotos=true;
+}
+let newPhotos=false;
+setInterval(()=>{
+ if(!sessionActive)return;
+ if(accessOK&&Date.now()-lastSuccess>22000){lock('Connection interrupted. Reconnecting…');return}
+ if(mode==='screen'&&accessOK&&Date.now()>=nextAt){const newest=newPhotos;newPhotos=false;advance(newest)}
+},450);
+let filter='pending',page=0,total=0,renderVersion=0,lastFingerprint='',mutation=false;
+const PAGE=12;
+const updateFilters=()=>document.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===filter)));
+function pager(){const pages=Math.max(1,Math.ceil(total/PAGE));$('pageInfo').textContent='Page '+(page+1)+' of '+pages+' · '+total+' photos';$('prev').disabled=page===0||mutation;$('next').disabled=page+1>=pages||mutation}
+async function getRows(){
+ const r=await db.from('wc_media').select('id,storage_path,guest_name,created_at,moderation_status',{count:'exact'}).eq('event_id',TEST_EVENT).eq('media_type','photo').eq('is_deleted',false).eq('moderation_status',filter).order('created_at',{ascending:false}).order('id').range(page*PAGE,page*PAGE+PAGE-1);
+ const rows=check(r);if(!Array.isArray(rows))throw Error('Unexpected photo list');
+ return{rows:rows.filter(m=>validPath(m.storage_path)&&m.moderation_status===filter),count:r.count??rows.length};
+}
+function preview(u,m){if(!accessOK||!sessionActive)return;$('previewImage').src=u;$('previewName').textContent=m.guest_name||'Wedding guest';$('preview').showModal()}
+async function loadCard(m,card,version){
+ const area=card.querySelector('.photo-area'),actions=card.querySelectorAll('button');
+ try{const url=await photoURL(m.storage_path);const img=node('img');img.alt='Photo by '+(m.guest_name||'wedding guest');img.src=url;await img.decode();
+ if(version!==renderVersion||!accessOK||!card.isConnected)return;
+ img.onclick=()=>preview(url,m);img.tabIndex=0;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();preview(url,m)}};
+ area.replaceChildren(img);actions.forEach(b=>b.disabled=mutation);
+ }catch{if(version===renderVersion&&card.isConnected)area.textContent='Photo could not be loaded. Refresh to retry.';lastFingerprint=''}
+}
+function renderRows(rows,count){
+ total=count;pager();const fingerprint=filter+'|'+page+'|'+count+'|'+rows.map(m=>m.id+':'+m.storage_path).join('|');
+ if(fingerprint===lastFingerprint)return;lastFingerprint=fingerprint;const version=++renderVersion;closePreview();$('cards').replaceChildren();
+ if(!rows.length){$('cards').append(node('div',filter==='pending'?'No photos waiting for approval.':filter==='approved'?'No approved photos yet.':'No hidden photos.','empty'));return}
+ const jobs=[];
+ for(const m of rows){
+ const card=node('article',null,'photo-card'),area=node('div','Loading photo…','photo-area'),meta=node('div',null,'meta'),actions=node('div',null,'card-actions');
+ meta.append(node('strong',m.guest_name||'Wedding guest'),node('p',fmtTime(m.created_at)));
+ if(filter!=='approved'){const b=node('button','Approve','approve');b.disabled=true;b.onclick=()=>moderate(m,'approved');actions.append(b)}
+ if(filter!=='rejected'){const b=node('button','Hide','hide-photo');b.disabled=true;b.onclick=()=>moderate(m,'rejected');actions.append(b)}
+ meta.append(actions);card.append(area,meta);$('cards').append(card);jobs.push(()=>loadCard(m,card,version));
+ }
+ let i=0;for(let n=0;n<3;n++)(async()=>{while(i<jobs.length&&version===renderVersion&&accessOK)await jobs[i++]()})();
+}
+async function moderate(m,status){
+ if(mode!=='control'||mutation||!sessionActive||!accessOK||Date.now()-lastSuccess>22000||!validStatus(status)||!validPath(m.storage_path))return;
+ mutation=true;const epoch=authEpoch;clearTimeout(pollTimer);document.querySelectorAll('#cards button').forEach(b=>b.disabled=true);pager();$('controlNotice').textContent='';closePreview();
+ let saved=false;
+ try{const r=check(await db.rpc('wc_moderate_media',{p_media_id:m.id,p_status:status}));ensureSession(epoch);if(r!==m.id)throw Error('Unexpected moderation response.');saved=true;}
+ catch(e){if(epoch===authEpoch)$('controlNotice').textContent=e.message;}
+ finally{
+ if(epoch===authEpoch){mutation=false;lastFingerprint='';await refreshNow();if(saved&&accessOK)$('controlNotice').textContent=status==='approved'?'Photo approved. It will appear on the screen.':'Photo hidden from the screen. It remains in the album.';}
+ }
+}
+let pollTimer=null,polling=false,pollAgain=false;
+function schedule(){clearTimeout(pollTimer);if(sessionActive)pollTimer=setTimeout(refreshNow,8000)}
+async function refreshNow(){
+ if(!sessionActive||mutation)return;
+ if(polling){pollAgain=true;return}
+ clearTimeout(pollTimer);polling=true;const epoch=authEpoch;const selectedFilter=filter,selectedPage=page;let timeout;
+ try{
+ const w=await Promise.race([getWall(epoch),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Connection timed out.')),12000)})]);clearTimeout(timeout);ensureSession(epoch);accessOK=true;lastSuccess=Date.now();showHeader(w.data);
+ if(mode==='screen'){updateScreen(w.list);}
+ else{
+ approved=w.list;$('wallApproved').textContent=w.list.length+' approved photo'+(w.list.length===1?'':'s')+' ready for the live screen';
+ const result=await Promise.race([getRows(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Photo list timed out.')),12000)})]);clearTimeout(timeout);ensureSession(epoch);
+ if(!accessOK||mutation)return;
+ if(selectedFilter!==filter||selectedPage!==page){pollAgain=true;return}
+ if(page>0&&page*PAGE>=result.count){page=Math.max(0,Math.ceil(result.count/PAGE)-1);pollAgain=true;return}
+ if($('syncStatus').textContent==='Not connected')$('controlNotice').textContent='';
+ renderRows(result.rows,result.count);$('syncStatus').textContent='Updated just now';
+ }
+ }catch(e){if(epoch===authEpoch){lastFingerprint='';lock(mode==='screen'?'Waiting for connection or wall access.':e.message);}}
+ finally{clearTimeout(timeout);polling=false;if(sessionActive){if(pollAgain){pollAgain=false;refreshNow()}else schedule()}}
+}
+function selectFilter(value){if(mutation||!validStatus(value))return;filter=value;page=0;lastFingerprint='';updateFilters();controlEmpty('Loading photos…');$('controlNotice').textContent='';refreshNow()}
+$('filters').onclick=e=>{if(e.target.dataset.status)selectFilter(e.target.dataset.status)};
+$('prev').onclick=()=>{if(!mutation&&page>0){page--;lastFingerprint='';controlEmpty('Loading photos…');refreshNow()}};
+$('next').onclick=()=>{if(!mutation&&(page+1)*PAGE<total){page++;lastFingerprint='';controlEmpty('Loading photos…');refreshNow()}};
+$('refresh').onclick=()=>{if(!mutation){lastFingerprint='';$('controlNotice').textContent='';refreshNow()}};
+async function start(){
+ if(!validRequest){showLogin('This test is restricted to Admin V23 Test Wedding.');return}
+ stop();sessionActive=true;const epoch=authEpoch;lastFingerprint='';filter='pending';page=0;total=0;mutation=false;updateFilters();
+ $('login').hidden=true;$(mode).hidden=false;$('controlDate').textContent=$('screenDate').textContent='';$('controlName').textContent=$('screenName').textContent='KreativThings';$('controlNotice').textContent='';
+ if(mode==='screen'){hidePhoto('Connecting to wedding…','');showTools()}else controlEmpty('Connecting…');
+ await refreshNow();if(sessionActive&&epoch===authEpoch&&accessOK)loadDate(epoch);
+}
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if(!validRequest)return;$('signIn').disabled=true;$('loginNotice').textContent='Signing in…';
+ try{check(await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}));$('password').value='';await start()}catch(e){$('password').value='';showLogin(e.message)}finally{$('signIn').disabled=!validRequest}
+};
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&sessionActive)showLogin('Session ended. Please sign in again.')});
+let toolsTimer;
+function showTools(){if(mode!=='screen')return;$('screenTools').classList.add('shown');clearTimeout(toolsTimer);toolsTimer=setTimeout(()=>{$('screenTools').classList.remove('shown')},4500)}
+$('screen').addEventListener('pointermove',showTools);$('screen').addEventListener('pointerdown',showTools);document.addEventListener('keydown',showTools);
+$('fullScreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('screen').requestFullscreen();$('screenNotice').hidden=true;}catch{$('screenNotice').textContent='Use your browser full screen mode (F11 on desktop).';$('screenNotice').hidden=false;setTimeout(()=>$('screenNotice').hidden=true,6500)}};
+document.addEventListener('fullscreenchange',()=>{$('fullScreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';showTools()});
+document.addEventListener('visibilitychange',()=>{if(!sessionActive)return;if(document.hidden&&mode==='screen'){accessOK=false;hidePhoto('Reconnecting…','')}else if(!document.hidden)refreshNow()});
+if(!validRequest){showLogin('This test is restricted to Admin V23 Test Wedding.')}else{try{const {session}=check(await db.auth.getSession());if(session)await start();else showLogin()}catch(e){showLogin(e.message)}}
+</script>
+</body>
+</html>

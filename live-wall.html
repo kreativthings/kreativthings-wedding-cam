@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>KreativThings | Live Photo Wall</title>
+<style>
+:root{color-scheme:light;--paper:#f8f5ef;--ink:#42392f;--accent:#77654f;--line:#e2dacf;--soft:#f0ebe3;--green:#426b4c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}button,input,a{font:inherit}button,a.button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:var(--accent);color:white;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}button.secondary,a.secondary{background:var(--soft);color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #9c8466;outline-offset:3px}button.hide-photo{background:#f3e5e1;color:#8b4138}button.approve{background:var(--green);color:white}input{width:100%;border:1px solid #d8cfc2;border-radius:9px;background:white;padding:12px;margin:7px 0 15px;color:var(--ink)}label{font-size:14px}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400}header{text-align:center;margin:18px 0 23px}.brand{font:34px Georgia,serif;color:var(--accent)}.section-label{letter-spacing:.18em;font-size:11px;text-transform:uppercase;color:#776e62;margin-top:8px}.muted{color:#756d63}.small{font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px}.login{width:min(440px,calc(100% - 32px));margin:8vh auto 24px}.login h2{font-size:28px;margin-bottom:8px}.login .button, .login button{width:100%}.notice{margin:12px 0;line-height:1.5;color:#8b4138;white-space:pre-wrap;overflow-wrap:anywhere}.notice:empty{display:none}.shell{max-width:1100px;padding:16px;margin:auto}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.event-title{font-size:29px;line-height:1.15;overflow-wrap:anywhere}.event-title + p{margin-top:8px}.action-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.summary{display:flex;flex-direction:column;gap:15px;margin-bottom:16px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 12px}.filters button{flex:1;background:var(--soft);color:var(--ink);min-width:86px;padding:10px 8px}.filters button[aria-pressed=true]{background:var(--accent);color:white}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.photo-card{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;min-width:0}.photo-area{aspect-ratio:4/3;background:#eee9e0;position:relative;display:grid;place-items:center;color:#766c60;font-size:12px;text-align:center}.photo-area img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:zoom-in}.meta{padding:10px;min-width:0}.meta strong{display:block;overflow-wrap:anywhere}.meta p{margin-top:3px;font-size:12px;color:#756d63}.card-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.card-actions button{padding:9px 8px;font-size:13px;flex:1}.empty{padding:48px 10px;text-align:center;color:#73695c;font-size:15px;grid-column:1/-1}.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}.pager span{font-size:13px;color:#776e62}footer{text-align:center;margin:24px 0;color:#776e62;font-size:12px}dialog{width:min(95vw,850px);max-height:94vh;padding:12px;background:#211d19;color:white;border:0;border-radius:12px}dialog::backdrop{background:#000a}dialog img{display:block;margin:auto;width:100%;max-height:74vh;object-fit:contain}dialog .toolbar{margin:12px 0 0}dialog button{background:#fff;color:#42392f}
+#screen{position:fixed;inset:0;overflow:hidden;background:#f1ece2;color:#42392f;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(14px,3vh,38px) clamp(18px,5vw,75px);gap:clamp(10px,1.8vh,24px);text-align:center}#screen header{margin:0;min-height:0}.screen-kicker{font-size:clamp(10px,1.1vw,18px);letter-spacing:.24em;text-transform:uppercase;color:#77654f;margin-bottom:clamp(4px,1vh,12px)}#screenName{font-size:clamp(25px,4.2vw,68px);line-height:1.08;overflow-wrap:anywhere}#screenDate{margin-top:7px;font-size:clamp(12px,1.4vw,21px);color:#77654f}.stage{position:relative;overflow:hidden;display:grid;place-items:center;min-height:0;border-top:1px solid #d6c9b8;border-bottom:1px solid #d6c9b8;padding:clamp(6px,1.7vh,22px) 0}.stage img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;opacity:1;animation:fade .55s ease-in-out}.stage img[hidden]{display:none}.waiting{max-width:760px;padding:12px}.waiting h2{font-size:clamp(25px,3.5vw,52px);line-height:1.2}.waiting p{margin-top:14px;color:#77654f;font-size:clamp(13px,1.5vw,22px);line-height:1.5}.screen-foot{margin:0;font-size:clamp(11px,1.2vw,19px);letter-spacing:.12em;color:#77654f}.screen-tools{position:absolute;right:12px;top:12px;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;z-index:3;opacity:0;transition:opacity .25s;pointer-events:none}.screen-tools.shown,.screen-tools:focus-within{opacity:1;pointer-events:auto}.screen-tools button,.screen-tools a{font-size:12px;padding:9px 12px;box-shadow:0 3px 15px #0002}.fullscreen-note{position:absolute;left:15px;bottom:12px;font-size:12px;background:#fff;padding:8px 10px;color:#42392f;border-radius:8px;z-index:3;max-width:80vw} @keyframes fade{from{opacity:0}to{opacity:1}}[hidden]{display:none!important}
+@media(max-width:650px){.shell{padding:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.panel{padding:14px}.brand{font-size:30px}.event-title{font-size:25px}.summary{gap:10px}.card-actions button{font-size:12px}.meta{padding:8px}.action-row a,.action-row button{font-size:13px;padding:10px 12px}.screen-kicker{letter-spacing:.14em}#screen{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Screen-only scrapbook layout. All original image ratios are preserved. */
+#screen{padding:clamp(10px,1.7vh,25px) clamp(10px,2.4vw,48px);gap:clamp(4px,.8vh,12px)}
+#screen header{min-height:0}
+#screenName{font-size:clamp(22px,3.9vh,48px);line-height:1.08}
+.screen-kicker{font-size:clamp(10px,1.1vh,15px);margin-bottom:4px}
+#screenDate{font-size:clamp(11px,1.5vh,18px);margin-top:4px}
+#screen .stage{padding:0;border:0;display:grid;min-height:0;isolation:isolate}
+#screen .screen-foot{font-size:clamp(11px,1.35vh,16px);letter-spacing:.13em}
+.collage{position:absolute;inset:0;overflow:hidden}
+.collage .print{position:absolute;left:var(--x,50%);top:var(--y,50%);width:var(--w,10px);height:var(--h,10px);transform:translate(-50%,-50%) rotate(var(--angle,0deg));background:#fffdf7;padding:var(--border,5px);border:1px solid #e3dcd0;box-shadow:0 6px 20px #3b2e2335,0 2px 4px #3b2e231c;box-sizing:border-box;transition:top 650ms ease,left 650ms ease,width 650ms ease,height 650ms ease,transform 650ms ease;animation:print-in .6s ease both;overflow:hidden}
+.collage .print img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;animation:none}
+.collage .print.hero{box-shadow:0 9px 28px #392a2548,0 2px 5px #392a251a;}
+@keyframes print-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.collage .print{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<section id="login" class="login panel" hidden>
+<header><div class="brand">KreativThings</div><div class="section-label">Live Photo Wall</div></header>
+<h2 id="loginTitle">Wall Control</h2><p class="muted" style="margin-bottom:20px">Sign in with your authorized wedding account.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="signIn" type="submit">Sign in</button></form>
+<p class="notice" id="loginNotice" role="status"></p>
+</section>
+<main id="control" class="shell" hidden>
+<header><div class="brand">KreativThings</div><div class="section-label">Live Photo Wall</div></header>
+<section class="panel summary">
+<div class="toolbar"><div><h1 class="event-title" id="controlName">Wedding</h1><p class="muted" id="controlDate"></p></div><button id="controlLogout" class="secondary">Sign out</button></div>
+<div class="action-row"><a class="button" id="openScreen" target="_blank" rel="noopener">Open Live Screen ↗</a><button class="secondary" id="refresh">Refresh</button></div>
+<p class="small muted">Newly saved photos join the live queue automatically. Hide a photo to remove it from the screen without deleting it from the album.</p>
+<p class="small" id="wallApproved" aria-live="polite"></p>
+</section>
+<section class="panel">
+<div class="toolbar"><h2 style="font-size:24px">Review photos</h2><span class="small muted" id="syncStatus"></span></div>
+<div class="filters" id="filters"><button data-status="approved" aria-pressed="true">Live Queue</button><button data-status="pending" aria-pressed="false">Pending</button><button data-status="rejected" aria-pressed="false">Hidden</button></div>
+<p class="notice" id="controlNotice" role="status"></p>
+<div class="cards" id="cards"></div>
+<div class="pager"><button class="secondary" id="prev" disabled>Previous</button><span id="pageInfo"></span><button class="secondary" id="next" disabled>Next</button></div>
+</section>
+<footer>Creating meaningful weddings since 2009</footer>
+</main>
+<main id="screen" hidden>
+<header><div class="screen-kicker" id="screenKicker">Our Wedding Memories</div><h1 id="screenName">KreativThings</h1><p id="screenDate"></p></header>
+<section class="stage" id="stage"><div id="collage" class="collage" hidden></div><div class="waiting" id="waiting"><h2 id="waitingTitle">Awaiting your memories</h2><p id="waitingMessage">Photos will appear here after approval.</p></div></section>
+<footer class="screen-foot">KreativThings</footer>
+<div id="screenTools" class="screen-tools shown"><button id="fullScreen">Full screen</button><a class="button secondary" id="openControl">Wall Control</a><button id="screenLogout" class="secondary">Sign out</button></div>
+<p class="fullscreen-note" id="screenNotice" hidden></p>
+</main>
+<dialog id="preview"><img id="previewImage" alt="Photo preview"><div class="toolbar"><span id="previewName"></span><button id="closePreview">Close</button></div></dialog>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://aoshrbghkccygcfhvagq.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvc2hyYmdoa2NjeWdjZmh2YWdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwOTg5NjIsImV4cCI6MjExMTY3NDk2Mn0.bt4W8EJ-xm93bKfeWSWqDUCaxddMmODcJlznuF4GKZ8',{auth:{storageKey:'kt-wc-wall-v24',persistSession:true,storage:sessionStorage,autoRefreshToken:true,detectSessionInUrl:false}});
+const bucket=db.storage.from('wedding-cam-media'),$=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const mode=params.get('view')==='screen'?'screen':'control';
+const requested=params.get('event');
+const validRequest=typeof requested==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requested);
+const EVENT_ID=validRequest?requested.toLowerCase():'';
+const endpoint=view=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('event',EVENT_ID);u.searchParams.set('view',view);return u.href};
+$('openScreen').href=endpoint('screen');$('openControl').href=endpoint('control');
+$('loginTitle').textContent=mode==='screen'?'Live Photo Wall':'Wall Control';
+const check=r=>{if(r.error)throw Error(r.error.message);return r.data};
+const node=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
+const fmtDate=x=>new Date(x+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric',timeZone:'UTC'});
+const fmtTime=x=>x?new Date(x).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Jakarta'})+' WIB':'';
+const PATH_PREFIX=EVENT_ID+'/';
+const validPath=p=>typeof p==='string'&&p.startsWith(PATH_PREFIX)&&!p.split('/').some(s=>s==='..'||s==='.');
+const validStatus=s=>['pending','approved','rejected'].includes(s);
+const cache=new Map(),inflight=new Map();let cacheEpoch=0,authEpoch=0,sessionActive=false,accessOK=false,approved=[],lastSuccess=0;
+const ensureSession=epoch=>{if(!sessionActive||epoch!==authEpoch)throw Error('Session ended.')};
+function clearCache(){cacheEpoch++;for(const x of cache.values())URL.revokeObjectURL(x);cache.clear();inflight.clear()}
+async function photoURL(path){
+ if(!validPath(path))throw Error('Photo path not allowed');
+ if(cache.has(path)){const u=cache.get(path);cache.delete(path);cache.set(path,u);return u}
+ if(inflight.has(path))return inflight.get(path);
+ const gen=cacheEpoch;
+ const p=(async()=>{const blob=check(await bucket.download(path));if(gen!==cacheEpoch||!sessionActive||!accessOK)throw Error('Photo access ended');
+ if(!blob||blob.size>20*1024*1024)throw Error('Photo unavailable');
+ if(!['image/jpeg','image/png','image/webp'].includes(blob.type))throw Error('Unsupported photo format');
+ const u=URL.createObjectURL(blob);cache.set(path,u);
+ while(cache.size>64){const [key,old]=cache.entries().next().value;cache.delete(key);URL.revokeObjectURL(old)}
+ return u})().finally(()=>{if(inflight.get(path)===p)inflight.delete(path)});
+ inflight.set(path,p);return p;
+}
+function hidePhoto(title='Awaiting your memories',message='Newly saved photos will appear here.'){
+ screenVersion++;displayed=[];heroId=null;freshIds.clear();seenIds.clear();nextAt=Date.now()+5000;$('collage').replaceChildren();$('collage').hidden=true;$('waiting').hidden=false;$('waitingTitle').textContent=title;$('waitingMessage').textContent=message;
+}
+function controlEmpty(t){renderVersion++;$('cards').replaceChildren(node('div',t,'empty'));$('pageInfo').textContent='';$('prev').disabled=$('next').disabled=true;closePreview()}
+function closePreview(){if($('preview').open)$('preview').close();$('previewImage').removeAttribute('src')}
+$('closePreview').onclick=closePreview;$('preview').addEventListener('close',()=>$('previewImage').removeAttribute('src'));
+function lock(reason){
+ accessOK=false;approved=[];hasSnapshot=false;lastSuccess=0;lastFingerprint='';clearCache();
+ if(mode==='screen')hidePhoto('Live Photo Wall unavailable',reason);
+ else{$('wallApproved').textContent='';$('controlNotice').textContent=reason;controlEmpty('No photos available.');$('syncStatus').textContent='Not connected'}
+}
+function stop(){authEpoch++;sessionActive=false;accessOK=false;approved=[];hasSnapshot=false;lastSuccess=0;clearTimeout(pollTimer);clearCache();hidePhoto();controlEmpty('');$('screen').hidden=$('control').hidden=true}
+function showLogin(message=''){stop();$('login').hidden=false;$('loginNotice').textContent=message;$('signIn').disabled=!validRequest}
+async function signOut(){showLogin('Signed out.');try{await db.auth.signOut({scope:'local'})}catch{}}
+$('controlLogout').onclick=$('screenLogout').onclick=signOut;
+async function getWall(epoch){
+ const data=check(await db.rpc('wc_get_live_wall',{p_event_id:EVENT_ID}));ensureSession(epoch);
+ if(!data||data.event_id!==EVENT_ID||typeof data.couple_name!=='string'||!Array.isArray(data.media))throw Error('Unexpected wedding wall response.');
+ const ids=new Set(),list=[];
+ for(const m of data.media){if(!m||typeof m.id!=='string'||!validPath(m.storage_path)||ids.has(m.id))continue;ids.add(m.id);list.push(m)}
+ return {data,list};
+}
+function showHeader(d){$('controlName').textContent=d.couple_name;$('screenName').textContent=d.couple_name;const christmas=/\b(christmas|natal)\b/i.test(d.couple_name);$('screenKicker').textContent=christmas?'Our Christmas Memories':'Our Wedding Memories'}
+async function loadDate(epoch){
+ try{const d=check(await db.from('wc_events').select('wedding_date').eq('id',EVENT_ID).single());ensureSession(epoch);if(/^\d{4}-\d{2}-\d{2}$/.test(d?.wedding_date)){const s=fmtDate(d.wedding_date);$('controlDate').textContent=$('screenDate').textContent=s}}catch{}
+}
+
+
+// One large current photo, with earlier photos demoting into scattered prints.
+// All positions are bounded to the stage, including rotation.
+let displayed=[],heroId=null,screenVersion=0,nextAt=0,screenLoading=false,serial=0,hasSnapshot=false;
+let freshIds=new Set(),seenIds=new Set();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function shuffle(xs,rng=Math.random){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function growingLayout(W,H,items,mainId,rand=Math.random){
+ if(W<1||H<1||!items.length)return [];
+ const main=items.find(x=>x.id===mainId)||items[0],others=shuffle(items.filter(x=>x.id!==main.id),rand);
+ const wide=W/H>=1.22,margin=Math.max(3,Math.min(W,H)*.014);
+ const border=Math.max(3,Math.min(12,H*.010));
+ function dimensions(item,maxW,maxH,angle,pad){
+  const r=clamp(Number(item.ratio)||1,.12,8);
+  const ih=Math.max(1,Math.min(maxH-2*pad,(maxW-2*pad)/r));
+  let w=ih*r+2*pad,h=ih+2*pad;
+  const rad=Math.abs(angle)*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+  let bw=w*cos+h*sin,bh=h*cos+w*sin;
+  const f=Math.min(1,(W-2*margin)/bw,(H-2*margin)/bh);
+  w*=f;h*=f;bw*=f;bh*=f;
+  return{w,h,bw,bh,angle,border:pad*f};
+ }
+ const hSpec=dimensions(main,W*(others.length?(wide?.61:.94):.96),H*(others.length?(wide?.94:.60):.94),0,border);
+ const hero={id:main.id,...hSpec,x:W/2,y:H/2,z:100};
+ const res=[hero];
+ if(!others.length)return res;
+ // Alternating side or top/bottom, with random offsets within each lane.
+ const lanes=[[],[]];others.forEach((m,i)=>lanes[i%2].push(m));
+ if(rand()>.5)lanes.reverse();
+ for(let side=0;side<2;side++){
+  const group=shuffle(lanes[side],rand),count=group.length;
+  if(!count)continue;
+  const mainLeft=hero.x-hero.bw/2,mainRight=hero.x+hero.bw/2,mainTop=hero.y-hero.bh/2,mainBottom=hero.y+hero.bh/2;
+  // A small intentional edge-overlap behind the main photograph.
+  const zoneStart=wide?(side?mainRight-W*.027:margin):(side?mainBottom-H*.035:margin);
+  const zoneEnd=wide?(side?W-margin:mainLeft+W*.027):(side?H-margin:mainTop+H*.035);
+  const zone=Math.max(15,zoneEnd-zoneStart);
+  group.forEach((m,i)=>{
+   const angle=(rand()<.5?-1:1)*(3+rand()*7);
+   const stagger=(i%2===0?-.13:.13)+(rand()-.5)*.22;
+   const tileMaxW=wide?Math.min(zone*.92,W*.25):Math.min(W*(count===1?.58:.46),W/count*1.24);
+   const tileMaxH=wide?H*(count<=2?.39:count===3?.32:count===4?.29:.25)*(0.86+rand()*.22):zone*.94;
+   let d=dimensions(m,Math.max(12,tileMaxW),Math.max(12,tileMaxH),angle,border*.62);
+   const zoneDim=wide?d.bw:d.bh;
+   if(zoneDim>zone){const f=zone/zoneDim;d={...d,w:d.w*f,h:d.h*f,bw:d.bw*f,bh:d.bh*f,border:d.border*f}}
+   let x,y;
+   if(wide){
+    const availableH=H-2*margin;
+    const anchor=count===1?.50:(i+.5)/count;
+    x=clamp(zoneStart+zone*(.5+stagger),zoneStart+d.bw/2,zoneEnd-d.bw/2);
+    y=clamp(margin+availableH*(anchor+(rand()-.5)*.075),margin+d.bh/2,H-margin-d.bh/2);
+   }else{
+    const anchor=count===1?.50:(i+.5)/count;
+    x=clamp(W*(anchor+(rand()-.5)*.075),margin+d.bw/2,W-margin-d.bw/2);
+    y=clamp(zoneStart+zone*(.5+stagger),zoneStart+d.bh/2,zoneEnd-d.bh/2);
+   }
+   x=clamp(x,margin+d.bw/2,W-margin-d.bw/2);y=clamp(y,margin+d.bh/2,H-margin-d.bh/2);
+   res.push({id:m.id,...d,x,y,z:1+Math.floor(rand()*70)});
+  });
+ }
+ return res;
+}
+function stageSize(){const r=$('stage').getBoundingClientRect();return{w:Math.max(1,r.width),h:Math.max(1,r.height)}}
+function slots(){
+ const{w,h}=stageSize();if(w/h<1.22)return 5;
+ // 8–12 thumbnail positions on landscape displays; fewer on narrow phones.
+ return w>=1700&&h>=650?13:w>=1100&&h>=480?11:w>=760?9:7;
+}
+function layout(){
+ if(!displayed.length||!heroId||!accessOK||!sessionActive)return;
+ const{w,h}=stageSize();if(w<10||h<10)return;
+ const specs=growingLayout(w,h,displayed,heroId);
+ for(const p of specs){
+  const card=displayed.find(x=>x.id===p.id)?.el;if(!card)continue;
+  for(const [key,val] of Object.entries({'--x':p.x+'px','--y':p.y+'px','--w':p.w+'px','--h':p.h+'px','--angle':p.angle+'deg','--border':p.border+'px'}))card.style.setProperty(key,val);
+  card.style.zIndex=String(p.z);card.classList.toggle('hero',p.id===heroId);
+ }
+ $('collage').hidden=false;$('waiting').hidden=true;
+}
+function dropCard(id){const i=displayed.findIndex(x=>x.id===id);if(i>=0){displayed[i].el.remove();displayed.splice(i,1)}if(heroId===id)heroId=null}
+function trim(target,protect=[]){
+ const keep=new Set([heroId,...protect]);
+ while(displayed.length>target){const evict=displayed.filter(x=>!keep.has(x.id)).sort((a,b)=>a.stamp-b.stamp)[0];if(!evict)break;dropCard(evict.id);}
+}
+function isAllowed(id,epoch,version){return sessionActive&&epoch===authEpoch&&accessOK&&version===screenVersion&&Date.now()-lastSuccess<=22000&&approved.some(x=>x.id===id)}
+async function loadPrint(m,epoch,version){
+ const existing=displayed.find(x=>x.id===m.id);if(existing)return existing;
+ if(!isAllowed(m.id,epoch,version))return null;
+ const url=await photoURL(m.storage_path),img=new Image();img.src=url;img.alt='Approved wedding photo';await img.decode();
+ if(!isAllowed(m.id,epoch,version))return null;
+ const card=node('div',null,'print');card.append(img);
+ return{id:m.id,ratio:img.naturalWidth&&img.naturalHeight?img.naturalWidth/img.naturalHeight:1,el:card,stamp:++serial};
+}
+function heroOptions(){
+ if(!heroId){const fresh=approved.filter(x=>freshIds.has(x.id));return fresh.length?[...fresh,...approved.filter(x=>!freshIds.has(x.id))]:approved}
+ const eligible=approved.filter(x=>x.id!==heroId),fresh=eligible.filter(x=>freshIds.has(x.id));
+ const others=eligible.filter(x=>!freshIds.has(x.id));
+ let unseen=others.filter(x=>!seenIds.has(x.id));if(!fresh.length&&!unseen.length){seenIds=new Set([heroId]);unseen=others}
+ const unseenIds=new Set(unseen.map(m=>m.id));return [...fresh,...shuffle(unseen),...shuffle(others.filter(x=>!unseenIds.has(x.id)))];
+}
+function showMain(card,target){
+ const oldHero=heroId;
+ if(!displayed.some(x=>x.id===card.id)){displayed.push(card);$('collage').append(card.el)}
+ heroId=card.id;card.stamp=++serial;
+ const old=displayed.find(x=>x.id===oldHero);if(old)old.stamp=++serial;
+ freshIds.delete(card.id);seenIds.add(card.id);
+ trim(target,[oldHero]);layout();nextAt=Date.now()+5000;
+}
+async function fillThumbnails(target,epoch,version){
+ if(displayed.length>=target)return;
+ const ids=new Set(displayed.map(x=>x.id));
+ const pool=shuffle(approved.filter(x=>!ids.has(x.id)&&!freshIds.has(x.id))).slice(0,Math.max((target-displayed.length)*2,6));
+ // Bounded three-photo batches; a failed image never blocks the other prints.
+ for(let i=0;i<pool.length&&displayed.length<target;i+=3){
+  if(!sessionActive||epoch!==authEpoch||!accessOK||version!==screenVersion)break;
+  const batch=await Promise.all(pool.slice(i,i+3).map(m=>loadPrint(m,epoch,version).catch(()=>null)));
+  let changed=false;
+  for(const card of batch){if(!card||!isAllowed(card.id,epoch,version)||freshIds.has(card.id)||displayed.some(x=>x.id===card.id)||displayed.length>=target)continue;displayed.push(card);$('collage').append(card.el);changed=true}
+  if(changed)layout();
+ }
+}
+async function advance(){
+ if(mode!=='screen'||!sessionActive||!accessOK||Date.now()-lastSuccess>22000||screenLoading)return;
+ if(!approved.length){hidePhoto();return}
+ const target=Math.min(slots(),approved.length);
+ const version=screenVersion,epoch=authEpoch;screenLoading=true;
+ try{
+  trim(target);
+  if(!heroId||Date.now()>=nextAt){
+   for(const m of heroOptions().slice(0,15)){
+    if(!isAllowed(m.id,epoch,version))break;
+    try{const c=await loadPrint(m,epoch,version);if(!c||!isAllowed(m.id,epoch,version))break;showMain(c,target);break}
+    catch{if(epoch!==authEpoch||version!==screenVersion)break}
+   }
+   if(!heroId&&version===screenVersion&&sessionActive&&accessOK){hidePhoto('Photos are being prepared','Waiting for photos to load.');return}
+   if(Date.now()>=nextAt)nextAt=Date.now()+5000;
+  }
+  if(version===screenVersion&&heroId)await fillThumbnails(target,epoch,version);
+  if(version===screenVersion)nextAt=Math.max(nextAt,Date.now()+500);
+ }finally{screenLoading=false}
+}
+function updateScreen(list){
+ const old=new Set(approved.map(x=>x.id)),valid=new Set(list.map(x=>x.id));approved=list;
+ const wasSnapshot=hasSnapshot;hasSnapshot=true;
+ if(!list.length){hidePhoto();return}
+ for(const id of freshIds)if(!valid.has(id))freshIds.delete(id);
+ for(const id of seenIds)if(!valid.has(id))seenIds.delete(id);
+ if(wasSnapshot)for(const m of list)if(!old.has(m.id))freshIds.add(m.id);
+ const removed=displayed.filter(x=>!valid.has(x.id));
+ if(removed.length){
+  screenVersion++;for(const m of removed)dropCard(m.id);
+  if(heroId&&displayed.length)layout();
+  else{$('collage').hidden=true;$('waiting').hidden=false;$('waitingTitle').textContent='Loading approved photos';$('waitingMessage').textContent='';nextAt=0}
+ }
+ if(!heroId||displayed.length<Math.min(slots(),list.length))advance();
+}
+let resizeTimer;
+function resizeCollage(){
+ if(mode!=='screen'||!sessionActive||!accessOK)return;
+ clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const target=Math.min(slots(),approved.length);trim(target);layout();if(displayed.length<target)advance()},180)
+}
+window.addEventListener('resize',resizeCollage);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(resizeCollage).observe($('stage'));
+setInterval(()=>{
+ if(!sessionActive)return;
+ if(accessOK&&Date.now()-lastSuccess>22000){lock('Connection interrupted. Reconnecting…');return}
+ if(mode==='screen'&&accessOK&&Date.now()>=nextAt)advance()
+},450);
+let filter='approved',page=0,total=0,renderVersion=0,lastFingerprint='',mutation=false;
+const PAGE=12;
+const updateFilters=()=>document.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===filter)));
+function pager(){const pages=Math.max(1,Math.ceil(total/PAGE));$('pageInfo').textContent='Page '+(page+1)+' of '+pages+' · '+total+' photos';$('prev').disabled=page===0||mutation;$('next').disabled=page+1>=pages||mutation}
+async function getRows(){
+ const r=await db.from('wc_media').select('id,storage_path,guest_name,created_at,moderation_status',{count:'exact'}).eq('event_id',EVENT_ID).eq('media_type','photo').eq('is_deleted',false).eq('moderation_status',filter).order('created_at',{ascending:false}).order('id').range(page*PAGE,page*PAGE+PAGE-1);
+ const rows=check(r);if(!Array.isArray(rows))throw Error('Unexpected photo list');
+ return{rows:rows.filter(m=>validPath(m.storage_path)&&m.moderation_status===filter),count:r.count??rows.length};
+}
+function preview(u,m){if(!accessOK||!sessionActive)return;$('previewImage').src=u;$('previewName').textContent=m.guest_name||'Wedding guest';$('preview').showModal()}
+async function loadCard(m,card,version){
+ const area=card.querySelector('.photo-area'),actions=card.querySelectorAll('button');
+ try{const url=await photoURL(m.storage_path);const img=node('img');img.alt='Photo by '+(m.guest_name||'wedding guest');img.src=url;await img.decode();
+ if(version!==renderVersion||!accessOK||!card.isConnected)return;
+ img.onclick=()=>preview(url,m);img.tabIndex=0;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();preview(url,m)}};
+ area.replaceChildren(img);actions.forEach(b=>b.disabled=mutation);
+ }catch{if(version===renderVersion&&card.isConnected)area.textContent='Photo could not be loaded. Refresh to retry.';lastFingerprint=''}
+}
+function renderRows(rows,count){
+ total=count;pager();const fingerprint=filter+'|'+page+'|'+count+'|'+rows.map(m=>m.id+':'+m.storage_path).join('|');
+ if(fingerprint===lastFingerprint)return;lastFingerprint=fingerprint;const version=++renderVersion;closePreview();$('cards').replaceChildren();
+ if(!rows.length){$('cards').append(node('div',filter==='pending'?'No earlier pending photos.':filter==='approved'?'No photos in the live queue yet.':'No hidden photos.','empty'));return}
+ const jobs=[];
+ for(const m of rows){
+ const card=node('article',null,'photo-card'),area=node('div','Loading photo…','photo-area'),meta=node('div',null,'meta'),actions=node('div',null,'card-actions');
+ meta.append(node('strong',m.guest_name||'Wedding guest'),node('p',fmtTime(m.created_at)));
+ if(filter!=='approved'){const b=node('button','Show','approve');b.disabled=true;b.onclick=()=>moderate(m,'approved');actions.append(b)}
+ if(filter!=='rejected'){const b=node('button','Hide','hide-photo');b.disabled=true;b.onclick=()=>moderate(m,'rejected');actions.append(b)}
+ meta.append(actions);card.append(area,meta);$('cards').append(card);jobs.push(()=>loadCard(m,card,version));
+ }
+ let i=0;for(let n=0;n<3;n++)(async()=>{while(i<jobs.length&&version===renderVersion&&accessOK)await jobs[i++]()})();
+}
+async function moderate(m,status){
+ if(mode!=='control'||mutation||!sessionActive||!accessOK||Date.now()-lastSuccess>22000||!validStatus(status)||!validPath(m.storage_path))return;
+ mutation=true;const epoch=authEpoch;clearTimeout(pollTimer);document.querySelectorAll('#cards button').forEach(b=>b.disabled=true);pager();$('controlNotice').textContent='';closePreview();
+ let saved=false;
+ try{const r=check(await db.rpc('wc_moderate_media',{p_media_id:m.id,p_status:status}));ensureSession(epoch);if(r!==m.id)throw Error('Unexpected moderation response.');saved=true;}
+ catch(e){if(epoch===authEpoch)$('controlNotice').textContent=e.message;}
+ finally{
+ if(epoch===authEpoch){mutation=false;lastFingerprint='';await refreshNow();if(saved&&accessOK)$('controlNotice').textContent=status==='approved'?'Photo added to the live queue.':'Photo hidden from the screen. It remains in the album.';}
+ }
+}
+let pollTimer=null,polling=false,pollAgain=false;
+function schedule(){clearTimeout(pollTimer);if(sessionActive)pollTimer=setTimeout(refreshNow,8000)}
+async function refreshNow(){
+ if(!sessionActive||mutation)return;
+ if(polling){pollAgain=true;return}
+ clearTimeout(pollTimer);polling=true;const epoch=authEpoch;const selectedFilter=filter,selectedPage=page;let timeout;
+ try{
+ const w=await Promise.race([getWall(epoch),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Connection timed out.')),12000)})]);clearTimeout(timeout);ensureSession(epoch);accessOK=true;lastSuccess=Date.now();showHeader(w.data);if(!$('screenDate').textContent)loadDate(epoch);
+ if(mode==='screen'){updateScreen(w.list);}
+ else{
+ approved=w.list;$('wallApproved').textContent=w.list.length+' photo'+(w.list.length===1?'':'s')+' in the live queue';
+ const result=await Promise.race([getRows(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Photo list timed out.')),12000)})]);clearTimeout(timeout);ensureSession(epoch);
+ if(!accessOK||mutation)return;
+ if(selectedFilter!==filter||selectedPage!==page){pollAgain=true;return}
+ if(page>0&&page*PAGE>=result.count){page=Math.max(0,Math.ceil(result.count/PAGE)-1);pollAgain=true;return}
+ if($('syncStatus').textContent==='Not connected')$('controlNotice').textContent='';
+ renderRows(result.rows,result.count);$('syncStatus').textContent='Updated just now';
+ }
+ }catch(e){if(epoch===authEpoch){lastFingerprint='';lock(mode==='screen'?'Waiting for connection or wall access.':e.message);}}
+ finally{clearTimeout(timeout);polling=false;if(sessionActive){if(pollAgain){pollAgain=false;refreshNow()}else schedule()}}
+}
+function selectFilter(value){if(mutation||!validStatus(value))return;filter=value;page=0;lastFingerprint='';updateFilters();controlEmpty('Loading photos…');$('controlNotice').textContent='';refreshNow()}
+$('filters').onclick=e=>{if(e.target.dataset.status)selectFilter(e.target.dataset.status)};
+$('prev').onclick=()=>{if(!mutation&&page>0){page--;lastFingerprint='';controlEmpty('Loading photos…');refreshNow()}};
+$('next').onclick=()=>{if(!mutation&&(page+1)*PAGE<total){page++;lastFingerprint='';controlEmpty('Loading photos…');refreshNow()}};
+$('refresh').onclick=()=>{if(!mutation){lastFingerprint='';$('controlNotice').textContent='';refreshNow()}};
+async function start(){
+ if(!validRequest){showLogin('Open the Wall Control or Live Photo Wall link from your event in Admin Management.');return}
+ stop();sessionActive=true;const epoch=authEpoch;lastFingerprint='';filter='approved';page=0;total=0;mutation=false;updateFilters();
+ $('login').hidden=true;$(mode).hidden=false;$('controlDate').textContent=$('screenDate').textContent='';$('controlName').textContent=$('screenName').textContent='KreativThings';$('controlNotice').textContent='';
+ if(mode==='screen'){hidePhoto('Connecting to wedding…','');showTools()}else controlEmpty('Connecting…');
+ await refreshNow();if(sessionActive&&epoch===authEpoch&&accessOK)loadDate(epoch);
+}
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if(!validRequest)return;$('signIn').disabled=true;$('loginNotice').textContent='Signing in…';
+ try{check(await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}));$('password').value='';await start()}catch(e){$('password').value='';showLogin(e.message)}finally{$('signIn').disabled=!validRequest}
+};
+db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&sessionActive)showLogin('Session ended. Please sign in again.')});
+let toolsTimer;
+function showTools(){if(mode!=='screen')return;$('screenTools').classList.add('shown');clearTimeout(toolsTimer);toolsTimer=setTimeout(()=>{$('screenTools').classList.remove('shown')},4500)}
+$('screen').addEventListener('pointermove',showTools);$('screen').addEventListener('pointerdown',showTools);document.addEventListener('keydown',showTools);
+$('fullScreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('screen').requestFullscreen();$('screenNotice').hidden=true;}catch{$('screenNotice').textContent='Use your browser full screen mode (F11 on desktop).';$('screenNotice').hidden=false;setTimeout(()=>$('screenNotice').hidden=true,6500)}};
+document.addEventListener('fullscreenchange',()=>{$('fullScreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';showTools()});
+document.addEventListener('visibilitychange',()=>{if(!sessionActive)return;if(document.hidden&&mode==='screen'){accessOK=false;hidePhoto('Reconnecting…','')}else if(!document.hidden)refreshNow()});
+if(!validRequest){showLogin('Open the Wall Control or Live Photo Wall link from your event in Admin Management.')}else{try{const {session}=check(await db.auth.getSession());if(session)await start();else showLogin()}catch(e){showLogin(e.message)}}
+</script>
+</body>
+</html>

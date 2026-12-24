@@ -40,7 +40,7 @@
 <section class="panel summary">
 <div class="toolbar"><div><h1 class="event-title" id="controlName">Wedding</h1><p class="muted" id="controlDate"></p></div><button id="controlLogout" class="secondary">Sign out</button></div>
 <div class="action-row"><a class="button" id="openScreen" target="_blank" rel="noopener">Open Live Screen ↗</a><button class="secondary" id="refresh">Refresh</button></div>
-<p class="small muted">Newly saved photos join the live queue automatically. Hide a photo to remove it from the screen without deleting it from the album.</p>
+<p class="small muted" id="wallInstructions">Newly saved photos join the live queue automatically. Hide a photo to remove it from the screen without deleting it from the album.</p>
 <p class="small" id="wallApproved" aria-live="polite"></p>
 </section>
 <section class="panel">
@@ -68,6 +68,8 @@ const mode=params.get('view')==='screen'?'screen':'control';
 const requested=params.get('event');
 const validRequest=typeof requested==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requested);
 const EVENT_ID=validRequest?requested.toLowerCase():'';
+const lifecomCameraOnly=EVENT_ID==='354a9a7f-e724-4c43-880b-3c25d50ebeeb';
+if(lifecomCameraOnly)$('wallInstructions').textContent='Only photos saved by the registered Lifecom Live Camera join this screen. Guest photos remain in the album. Hide removes a photo from the live queue without deleting it.';
 const endpoint=view=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('event',EVENT_ID);u.searchParams.set('view',view);return u.href};
 $('openScreen').href=endpoint('screen');$('openControl').href=endpoint('control');
 $('loginTitle').textContent=mode==='screen'?'Live Photo Wall':'Wall Control';
@@ -113,7 +115,7 @@ async function getWall(epoch){
  const data=check(await db.rpc('wc_get_live_wall',{p_event_id:EVENT_ID}));ensureSession(epoch);
  if(!data||data.event_id!==EVENT_ID||typeof data.couple_name!=='string'||!Array.isArray(data.media))throw Error('Unexpected wedding wall response.');
  const ids=new Set(),list=[];
- for(const m of data.media){if(!m||typeof m.id!=='string'||!validPath(m.storage_path)||ids.has(m.id))continue;ids.add(m.id);list.push(m)}
+ for(const m of data.media){if(!m||typeof m.id!=='string'||!validPath(m.storage_path)||(lifecomCameraOnly&&!m.storage_path.startsWith(EVENT_ID+'/live-camera/'))||ids.has(m.id))continue;ids.add(m.id);list.push(m)}
  return {data,list};
 }
 function showHeader(d){$('controlName').textContent=d.couple_name;$('screenName').textContent=d.couple_name;const christmas=/\b(christmas|natal)\b/i.test(d.couple_name);$('screenKicker').textContent=christmas?'Our Christmas Memories':'Our Wedding Memories'}
@@ -294,9 +296,11 @@ const PAGE=12;
 const updateFilters=()=>document.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===filter)));
 function pager(){const pages=Math.max(1,Math.ceil(total/PAGE));$('pageInfo').textContent='Page '+(page+1)+' of '+pages+' · '+total+' photos';$('prev').disabled=page===0||mutation;$('next').disabled=page+1>=pages||mutation}
 async function getRows(){
- const r=await db.from('wc_media').select('id,storage_path,guest_name,created_at,moderation_status',{count:'exact'}).eq('event_id',EVENT_ID).eq('media_type','photo').eq('is_deleted',false).eq('moderation_status',filter).order('created_at',{ascending:false}).order('id').range(page*PAGE,page*PAGE+PAGE-1);
+ let q=db.from('wc_media').select('id,storage_path,guest_name,created_at,moderation_status',{count:'exact'}).eq('event_id',EVENT_ID).eq('media_type','photo').eq('is_deleted',false).eq('moderation_status',filter);
+ if(lifecomCameraOnly)q=q.eq('camera_type','normal').like('storage_path',EVENT_ID+'/live-camera/%');
+ const r=await q.order('created_at',{ascending:false}).order('id').range(page*PAGE,page*PAGE+PAGE-1);
  const rows=check(r);if(!Array.isArray(rows))throw Error('Unexpected photo list');
- return{rows:rows.filter(m=>validPath(m.storage_path)&&m.moderation_status===filter),count:r.count??rows.length};
+ return{rows:rows.filter(m=>validPath(m.storage_path)&&(!lifecomCameraOnly||m.storage_path.startsWith(EVENT_ID+'/live-camera/'))&&m.moderation_status===filter),count:r.count??rows.length};
 }
 function preview(u,m){if(!accessOK||!sessionActive)return;$('previewImage').src=u;$('previewName').textContent=m.guest_name||'Wedding guest';$('preview').showModal()}
 async function loadCard(m,card,version){

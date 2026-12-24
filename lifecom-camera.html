@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Lifecom Christmas 2026 | Live Camera</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#39352d;background:#f5f1e9;font:16px system-ui,sans-serif}main{max-width:620px;margin:0 auto;padding:16px 14px 30px}header{text-align:center;padding:10px 0 18px}h1{font:35px/1.1 Georgia,serif;margin:4px 0 10px;color:#772c36}h2{font:24px Georgia,serif;margin:0 0 12px}.small{font-size:13px;color:#776c60;line-height:1.5}.brand{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#5d6550}section{border:1px solid #e1d9ce;border-radius:18px;padding:16px;background:white}.login label{display:block;margin-top:12px;font-size:14px}.login input{width:100%;font:inherit;border:1px solid #d9d1c6;border-radius:10px;padding:12px;margin:5px 0 12px;background:#fff}button{font:inherit;border:0;border-radius:12px;padding:13px 15px;background:#733b44;color:#fff;cursor:pointer}button.secondary{background:#eee8df;color:#443c33}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible{outline:2px solid #733b44;outline-offset:2px}.full{width:100%}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row>*{flex:1}.session{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.session button{padding:9px 12px;font-size:13px}.view{position:relative;background:#221f1c;border-radius:12px;overflow:hidden;min-height:160px;display:grid;place-items:center}.view video,.view img{display:block;max-height:64vh;width:100%;object-fit:contain}.view video{background:#181616}.view .placeholder{padding:35px 10px;color:#e9e2d7;text-align:center}.cam-actions{margin-top:12px}.notice{font-size:14px;line-height:1.5;padding:10px 0;margin:0;color:#7b343b;white-space:pre-wrap;overflow-wrap:anywhere}.notice:empty{display:none}.notice.ok{color:#37654a}.save-note{margin-top:12px;color:#776c60;font-size:13px;text-align:center}.success{color:#346044}.primary{font-size:18px;padding:15px}.count{color:#48634b;font-weight:600;font-size:14px}footer{text-align:center;color:#776c60;font-size:12px;margin-top:20px}[hidden]{display:none!important}
+@media(max-height:500px) and (orientation:landscape){main{max-width:850px}header{padding:3px 0 7px}h1{font-size:27px;margin:2px 0 4px}.view video,.view img{max-height:56vh}}
+</style>
+</head>
+<body><main>
+<header><div class="brand">Lifecom · Live Camera</div><h1>Christmas 2026</h1><p class="small">25 December 2026</p></header>
+<section id="login" class="login">
+<h2>Photographer sign in</h2><p class="small">Use your dedicated Lifecom camera account. The first browser to sign in will be registered for this event.</p>
+<form id="loginForm"><label for="email">Email</label><input type="email" id="email" value="lifecom@couple.kreativthings.example" readonly autocomplete="username"><label for="password">Password</label><input type="password" id="password" required autocomplete="current-password"><button id="signin" class="full" type="submit">Sign in</button></form>
+<p class="notice" role="status" id="loginNotice"></p>
+</section>
+<section id="camera" hidden>
+<div class="session"><span class="count" id="count">Live Camera registered</span><button id="logout" class="secondary">Sign out</button></div>
+<div id="inactive" hidden><h2>Camera not active yet</h2><p class="small">Ask the event admin to activate Lifecom Christmas and enable Live Photo Wall.</p><button id="refreshStatus" class="full secondary" style="margin-top:14px">Check status</button></div>
+<div id="ready">
+<div class="view">
+<p id="placeholder" class="placeholder">Open the camera to capture a photo.</p>
+<video id="live" autoplay muted playsinline hidden></video>
+<img id="preview" alt="Photo to save" hidden>
+</div>
+<div class="cam-actions" id="openActions"><button id="openCamera" class="full primary">Open Camera</button></div>
+<div class="cam-actions row" id="captureActions" hidden><button id="switch" class="secondary">Switch Camera</button><button id="take" class="primary">Take Photo</button></div>
+<div class="cam-actions row" id="reviewActions" hidden><button id="retake" class="secondary">Retake</button><button id="save" class="primary">Save to Screen</button></div>
+<p class="save-note">Saved photos automatically appear on the Lifecom screen.</p>
+</div>
+<p class="notice" role="status" id="notice"></p>
+</section>
+<footer>KreativThings</footer>
+</main>
+<script type="module">
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const db=createClient('https://aoshrbghkccygcfhvagq.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvc2hyYmdoa2NjeWdjZmh2YWdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwOTg5NjIsImV4cCI6MjExMTY3NDk2Mn0.bt4W8EJ-xm93bKfeWSWqDUCaxddMmODcJlznuF4GKZ8',{auth:{storageKey:'kt-lifecom-camera-auth-v1',persistSession:true,storage:sessionStorage,autoRefreshToken:true,detectSessionInUrl:false}});
+const EVENT='354a9a7f-e724-4c43-880b-3c25d50ebeeb',ACCOUNT='lifecom@couple.kreativthings.example';
+const $=id=>document.getElementById(id),check=r=>{if(r.error)throw Error(r.error.message);return r.data};
+const bucket=db.storage.from('wedding-cam-media');
+let device=null,stream=null,facing='environment',photo=null,previewUrl=null,reservation=null,ready=false,registered=false,busy=false,count=0,epoch=0;
+function notice(t,ok=false){$('notice').textContent=t||'';$('notice').classList.toggle('ok',ok)}
+function deviceID(){
+ const key='kt-lifecom-live-camera-device-2026';let value=localStorage.getItem(key);
+ if(value===null){value=crypto.randomUUID();localStorage.setItem(key,value)}
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)||localStorage.getItem(key)!==value)throw Error('Browser storage is unavailable. Use the registered browser.');
+ return value;
+}
+function stopStream(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('live').srcObject=null}
+function clearPhoto(){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;photo=null;reservation=null;$('preview').removeAttribute('src')}
+function controls(mode){
+ $('placeholder').hidden=mode!=='idle';$('live').hidden=mode!=='live';$('preview').hidden=mode!=='review';
+ $('openActions').hidden=mode!=='idle';$('captureActions').hidden=mode!=='live';$('reviewActions').hidden=mode!=='review';
+}
+function setBusy(value){
+ busy=value;for(const key of ['logout','openCamera','switch','take','retake','save','refreshStatus'])$(key).disabled=value;
+ if(!value&&reservation)$('retake').disabled=true;
+}
+function showLogin(message=''){
+ epoch++;stopStream();clearPhoto();registered=false;ready=false;count=0;setBusy(false);$('camera').hidden=true;$('login').hidden=false;$('loginNotice').textContent=message;$('password').value='';controls('idle')
+}
+async function status(){
+ const d=check(await db.rpc('wc_lifecom_camera_login',{p_device_token:device}));
+ if(!d||d.event_id!==EVENT||typeof d.ready!=='boolean')throw Error('Unexpected Live Camera response');
+ registered=true;ready=d.ready;count=Number(d.saved_count)||0;$('count').textContent=count+' photos saved · no photo-count limit';
+ $('login').hidden=true;$('camera').hidden=false;$('ready').hidden=!ready;$('inactive').hidden=ready;
+ if(!ready){stopStream();clearPhoto();controls('idle');notice('')}
+ return d;
+}
+async function enter(){
+ device=deviceID();await status();controls('idle');
+}
+$('loginForm').onsubmit=async ev=>{
+ ev.preventDefault();if(busy)return;$('signin').disabled=true;$('loginNotice').textContent='Signing in…';
+ try{check(await db.auth.signInWithPassword({email:ACCOUNT,password:$('password').value}));$('password').value='';await enter()}
+ catch(e){showLogin(e.message);try{await db.auth.signOut({scope:'local'})}catch{}}
+ finally{$('signin').disabled=false}
+};
+$('logout').onclick=async()=>{if(busy)return;showLogin('Signed out.');try{await db.auth.signOut({scope:'local'})}catch{}};
+$('refreshStatus').onclick=async()=>{if(busy)return;setBusy(true);try{await status();controls('idle');notice('')}catch(e){notice(e.message)}finally{setBusy(false)}};
+async function openCamera(){
+ if(!registered||!ready||busy)return;
+ const run=epoch;setBusy(true);notice('');stopStream();
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera access is unavailable. Open this link in Chrome or Safari.');
+  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}}});
+  if(run!==epoch){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;$('live').srcObject=s;controls('live');await $('live').play();
+ }catch(e){stopStream();controls('idle');notice('Could not open camera: '+e.message)}
+ finally{if(run===epoch)setBusy(false)}
+}
+$('openCamera').onclick=openCamera;
+$('switch').onclick=()=>{if(!busy){facing=facing==='environment'?'user':'environment';openCamera()}};
+async function encode(video){
+ const iw=video.videoWidth,ih=video.videoHeight;if(!iw||!ih)throw Error('Camera is still loading. Try again.');
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});let scale=Math.min(1,1600/Math.max(iw,ih));
+ for(let round=0;round<7;round++){
+  canvas.width=Math.max(1,Math.round(iw*scale));canvas.height=Math.max(1,Math.round(ih*scale));ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  for(const q of [.9,.82,.74,.66,.58,.48,.4]){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
+   if(blob&&blob.size>0&&blob.size<=400000&&blob.type==='image/jpeg')return blob;
+  }
+  scale*=.78;
+ }
+ throw Error('Photo could not be compressed to 400 KB.');
+}
+$('take').onclick=async()=>{
+ if(busy||!registered||!ready||!stream)return;const run=epoch;setBusy(true);notice('');
+ try{const b=await encode($('live'));if(run!==epoch)return;clearPhoto();photo=b;previewUrl=URL.createObjectURL(b);$('preview').src=previewUrl;controls('review');notice('Review your photo. Save only if you want it to appear on screen.')}
+ catch(e){notice(e.message)}finally{if(run===epoch)setBusy(false)}
+};
+$('retake').onclick=()=>{if(busy||reservation)return;clearPhoto();notice('');if(stream)controls('live');else controls('idle')};
+function verifyReservation(r){
+ if(!r||typeof r.session_id!=='string'||r.event_id!==EVENT||r.storage_path!==EVENT+'/live-camera/'+r.session_id+'.jpg')throw Error('Unexpected upload session');
+ return r;
+}
+async function finish(r){
+ const data=check(await db.rpc('wc_lifecom_camera_finish',{p_device_token:device,p_session_id:r.session_id}));
+ if(!data||data.success!==true||!data.media_id)throw Error('Save was not confirmed');
+ return data;
+}
+$('save').onclick=async()=>{
+ if(busy||!registered||!ready||!photo)return;
+ const run=epoch;setBusy(true);notice('Saving photo…');
+ try{
+  if(!reservation)reservation=verifyReservation(check(await db.rpc('wc_lifecom_camera_reserve',{p_device_token:device,p_file_size:photo.size})));
+  if(run!==epoch)return;
+  // Storage accepts only a new object for this exact reserved path. A retry
+  // can finish the existing object without overwriting or creating a second photo.
+  const upload=await bucket.upload(reservation.storage_path,photo,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});
+  if(run!==epoch)return;
+  try{await finish(reservation)}
+  catch(err){if(upload.error)throw Error(upload.error.message+' · '+err.message);throw err}
+  if(run!==epoch)return;
+  count++;$('count').textContent=count+' photos saved · no photo-count limit';clearPhoto();
+  if(stream)controls('live');else controls('idle');
+  notice('✓ Saved! Your photo is queued for the live screen.',true);
+ }catch(e){
+  if(run!==epoch)return;
+  if(/session expired/i.test(e.message))reservation=null;
+  notice('Save not confirmed: '+e.message+'\nTap Save again to retry. Do not take another photo until confirmed.');
+ }finally{if(run===epoch)setBusy(false)}
+};
+db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&registered)showLogin('Session ended. Please sign in again.')});
+window.addEventListener('pagehide',()=>{stopStream();if(!photo)controls('idle')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopStream();if(!photo)controls('idle')}});
+try{
+ const{session}=check(await db.auth.getSession());
+ if(session){if(session.user?.email?.toLowerCase()!==ACCOUNT)throw Error('Sign in with the Lifecom camera account');await enter()}
+}catch(e){showLogin(e.message);try{await db.auth.signOut({scope:'local'})}catch{}}
+</script></body></html>
